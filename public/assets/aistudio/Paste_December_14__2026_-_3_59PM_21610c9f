@@ -1,0 +1,987 @@
+# PROJECT DEVELOPMENT PROMPT: BRIEFREADY – AI-POWERED PROJECT BRIEF REVIEW PLATFORM
+
+## 1. Project Overview
+
+Build a modern, intelligent, responsive web application named **BriefReady – Project Brief Review**, designed to help freelancers, developers, designers, agencies, and small teams convert vague client requests into structured, actionable, and editable project briefs.
+
+Clients frequently send project requirements through emails or chat messages without specifying important details such as the number of pages, functionalities, content requirements, deadlines, responsibilities, budget, or project completion criteria.
+
+For example:
+
+"Build a modern website for my business as soon as possible. It should look professional and have all the necessary features."
+
+Such a request contains several ambiguities. Instead of making assumptions, BriefReady should analyze the original request, identify confirmed requirements, highlight unclear statements, detect missing information, and generate relevant questions that can be sent to the client.
+
+**Core principle: Never present an assumption as a confirmed requirement.**
+
+The application should transform one pasted project request into a structured, editable project brief while maintaining complete transparency about what is known and what still needs clarification.
+
+---
+
+## 2. Main Objectives
+
+The application must:
+
+1. Accept a project request pasted by the user.
+2. Analyze the request using AI or an intelligent rule-based analysis engine.
+3. Extract explicitly mentioned requirements.
+4. Categorize information into Confirmed, Unclear, and Missing.
+5. Identify vague terminology and ambiguous expressions.
+6. Highlight important decisions that the client has not specified.
+7. Generate an editable project brief.
+8. Create a practical deliverables checklist.
+9. Generate prioritized clarification questions.
+10. Allow users to edit, copy, and download the generated brief.
+11. Preserve the original client request alongside the analysis.
+12. Avoid inventing project requirements, deadlines, technologies, budgets, or responsibilities.
+
+---
+
+## 3. Technology Stack
+
+Use a modern, maintainable technology stack.
+
+### Frontend
+- React.js with Vite.
+- TypeScript for type safety.
+- Tailwind CSS for styling.
+- Framer Motion for smooth animations.
+- Lucide React for icons.
+- React Router for navigation.
+
+### Backend
+- Node.js.
+- Express.js.
+- REST API architecture.
+- Secure API integration for AI-powered analysis.
+
+### AI Integration
+Use an LLM API to analyze project requests and return structured JSON.
+
+The AI should:
+- Understand natural-language client requests.
+- Extract explicitly stated information.
+- Distinguish between confirmed facts and ambiguous statements.
+- Identify missing decisions.
+- Generate relevant clarification questions.
+- Avoid hallucinating information.
+
+If an AI API key is unavailable, implement a functional fallback using rule-based NLP, keyword detection, and predefined analysis patterns.
+
+The application must remain usable in demo mode without requiring paid API services.
+
+### Storage
+- LocalStorage for saving recent briefs and user preferences.
+- Optional MongoDB integration for persistent storage.
+- No external integrations are required by the problem statement.
+
+---
+
+# 4. Application Design and User Interface
+
+Create a premium SaaS-style interface with a clean, minimal, modern aesthetic.
+
+### Design Direction
+
+Use:
+- Professional light theme as the default.
+- Optional dark mode.
+- White or soft-gray backgrounds.
+- Deep navy or charcoal typography.
+- Blue, violet, or indigo accent colors.
+- Subtle gradients.
+- Rounded cards.
+- Soft shadows.
+- Clean typography.
+- Smooth hover effects.
+- Minimal but meaningful animations.
+
+Avoid excessive gradients, unnecessary animations, cluttered layouts, and oversized decorative elements.
+
+The website must be completely responsive across desktop, tablet, and mobile devices.
+
+### Brand Identity
+
+Application name: BriefReady
+
+Tagline: "Turn vague requests into clear project plans."
+
+Suggested logo: A document or clipboard icon combined with a checkmark.
+
+Suggested navigation:
+
+- Home
+- Create Brief
+- My Briefs
+- How It Works
+- About
+
+Include a prominent CTA button: **Analyze a Request**.
+
+---
+
+# 5. Homepage
+
+Build an attractive landing page that explains the application's purpose.
+
+### Hero Section
+
+Headline:
+
+"Stop Guessing. Start Building with Clarity."
+
+Subheading:
+
+"Turn unclear client requests into structured project briefs. Identify what's confirmed, discover what's missing, and ask the right questions before starting work."
+
+Primary CTA: "Analyze My Request"
+
+Secondary CTA: "See How It Works"
+
+Include an illustrative visual showing a vague client message transforming into a structured project brief.
+
+### How It Works Section
+
+Display a three-step process:
+
+**Step 1 – Paste Your Request**
+Paste an email, chat message, or project description received from your client.
+
+**Step 2 – Review the Analysis**
+BriefReady identifies confirmed requirements, unclear statements, missing information, and vague terminology.
+
+**Step 3 – Generate Your Brief**
+Receive an editable project brief, deliverables checklist, and client clarification questions.
+
+### Features Section
+
+Display cards for:
+
+- Smart Requirement Extraction
+- Ambiguity Detection
+- Missing Information Identification
+- Evidence-Based Analysis
+- Editable Project Briefs
+- Automated Deliverables Checklist
+- Client Clarification Questions
+- Copy and Export Functionality
+
+### Example Section
+
+Show a sample transformation:
+
+Original Request:
+"Build a modern e-commerce website quickly."
+
+Analysis:
+- Website type: E-commerce website – Confirmed.
+- Design style: Modern – Unclear.
+- Product catalog: Missing.
+- Payment integration: Missing.
+- Delivery deadline: Unclear.
+- Number of pages: Missing.
+
+Explain how BriefReady helps prevent misunderstandings.
+
+---
+
+# 6. Core Feature: Project Request Input
+
+This is the most important feature.
+
+Create a dedicated workspace where users can paste a project request.
+
+### Input Interface
+
+Include:
+
+- Large text editor or textarea.
+- Placeholder text explaining what to paste.
+- Character counter.
+- Clear button.
+- Paste button.
+- Analyze Request button.
+- Example Request button.
+- Optional project title field.
+
+Example placeholder:
+
+"Paste your client's project request here...
+
+Example:
+I need a portfolio website with a homepage, about section, projects gallery, and contact form. The website should be modern and mobile-friendly. I need it completed by January 15. I will provide the content and images."
+
+### Validation
+
+- Do not allow empty submissions.
+- Display a helpful message for extremely short requests.
+- Support multiline text.
+- Preserve the original wording.
+- Handle long requests gracefully.
+- Do not silently modify or summarize the original request.
+
+The original request must always remain accessible for comparison.
+
+---
+
+# 7. AI-Powered Requirement Analysis Engine
+
+Analyze the request and extract information into structured categories.
+
+## A. Confirmed Requirements
+
+Identify details explicitly mentioned in the original request.
+
+Possible categories:
+
+- Project Type
+- Pages
+- Features
+- Functionalities
+- Design Preferences
+- Technologies
+- Platforms
+- Content Requirements
+- Deadline
+- Budget
+- Client Responsibilities
+- Developer Responsibilities
+- Technical Constraints
+- Delivery Requirements
+
+Every confirmed requirement must contain:
+
+1. Requirement name.
+2. Extracted information.
+3. Category.
+4. Status: CONFIRMED.
+5. Exact supporting phrase from the original request.
+
+Example:
+
+Requirement: Contact Form
+
+Extracted Detail: Website must include a contact form.
+
+Status: Confirmed
+
+Source Quote: "Include a contact form on the homepage."
+
+## B. Unclear Requirements
+
+Identify requirements that are mentioned but lack sufficient detail.
+
+Examples:
+
+- "Modern design"
+- "Simple interface"
+- "Fast website"
+- "Professional appearance"
+- "ASAP delivery"
+- "User-friendly experience"
+- "All necessary features"
+
+For each unclear requirement, display:
+
+- Original phrase.
+- Why it is unclear.
+- What information needs clarification.
+- Status: UNCLEAR.
+
+Example:
+
+Original Phrase: "Build a modern website."
+
+Issue: Modern is subjective and does not define a specific visual direction.
+
+Clarification Needed:
+Does the client prefer minimalist, corporate, colorful, or another design style?
+
+## C. Missing Requirements
+
+Identify important project decisions that are not mentioned anywhere in the request.
+
+Possible missing fields:
+
+- Number of pages.
+- Target audience.
+- User roles.
+- Authentication requirements.
+- Database requirements.
+- Payment gateway.
+- Third-party integrations.
+- Content provider.
+- Image and asset provider.
+- Hosting requirements.
+- Domain requirements.
+- Browser compatibility.
+- Accessibility expectations.
+- SEO requirements.
+- Maintenance arrangements.
+- Revision policy.
+- Budget.
+- Final delivery criteria.
+
+IMPORTANT:
+
+Missing requirements must never be treated as confirmed requirements.
+
+For example, if a request mentions an e-commerce website but does not mention payment integration, identify payment integration as a missing decision rather than automatically adding it as a required feature.
+
+Only flag relevant missing decisions. Do not overwhelm users with every possible technical question.
+
+---
+
+# 8. Evidence-Based Requirement Mapping
+
+Implement an evidence-based analysis system.
+
+Every confirmed and unclear item should reference the exact phrase from the original request.
+
+Create an evidence panel containing:
+
+- Extracted requirement.
+- Original sentence or phrase.
+- Classification.
+- Explanation.
+
+If a requirement cannot be linked to an exact supporting phrase, it must not be classified as confirmed.
+
+For missing items, explain that no supporting information was found in the request.
+
+Add a feature that allows users to click an extracted requirement and highlight its corresponding phrase in the original request.
+
+This feature is essential for transparency and trust.
+
+---
+
+# 9. Vague Language Detection
+
+Create a dedicated ambiguity detector.
+
+Detect words and phrases such as:
+
+| Vague Phrase | Why It Is Vague |
+|---|---|
+| Modern | No specific visual direction |
+| Simple | Complexity is undefined |
+| Professional | No design standards specified |
+| Fast | No performance target |
+| ASAP | No exact deadline |
+| User-friendly | No usability criteria |
+| Responsive | Supported devices and breakpoints unspecified |
+| Complete website | Scope is undefined |
+| All features | Feature list is unspecified |
+| Affordable | No budget specified |
+| Secure | No security requirements defined |
+
+For every detected phrase:
+
+1. Highlight it in the original request.
+2. Explain its ambiguity.
+3. Suggest what needs clarification.
+4. Generate a related client question.
+
+Allow the user to mark an ambiguity as resolved after obtaining clarification.
+
+Do not automatically convert vague words into specific requirements.
+
+---
+
+# 10. Analysis Dashboard
+
+After analysis, display the results in an organized dashboard.
+
+### Summary Cards
+
+Show:
+
+- Total Extracted Items.
+- Confirmed Requirements.
+- Unclear Requirements.
+- Missing Decisions.
+- Vague Phrases Detected.
+
+Use different visual indicators:
+
+<badge color="success">Confirmed</badge> Explicitly stated.
+
+<badge color="warning">Unclear</badge> Mentioned but insufficiently defined.
+
+<badge color="danger">Missing</badge> Not specified in the request.
+
+### Dashboard Layout
+
+Use a two-column layout on desktop.
+
+Left panel:
+- Original Client Request.
+- Highlighted evidence.
+- Detected vague phrases.
+
+Right panel:
+- Confirmed Requirements.
+- Unclear Requirements.
+- Missing Decisions.
+
+Use tabs or collapsible sections to keep the interface organized.
+
+On mobile, stack the panels vertically.
+
+---
+
+# 11. Editable Project Brief Generator
+
+Generate a structured project brief using only explicitly confirmed information.
+
+Suggested sections:
+
+### 1. Project Overview
+Describe the project using information explicitly present in the request.
+
+### 2. Project Objectives
+Include only objectives directly stated by the client.
+
+### 3. Project Scope
+List confirmed pages, features, and functionalities.
+
+### 4. Functional Requirements
+List explicitly requested functional behavior.
+
+### 5. Design Requirements
+Include confirmed design preferences and constraints.
+
+### 6. Technical Requirements
+Include technologies and platforms only when explicitly mentioned.
+
+### 7. Content and Assets
+Specify who will provide content, images, and other assets only if stated.
+
+### 8. Timeline
+Include the exact deadline or timeline only when stated.
+
+### 9. Responsibilities
+Separate confirmed client responsibilities from confirmed developer responsibilities.
+
+### 10. Acceptance Criteria
+Include explicitly stated completion conditions.
+
+### 11. Pending Clarifications
+List unresolved requirements.
+
+### Important Rules
+
+- Never invent information.
+- Never assume a standard number of pages.
+- Never assign an unmentioned deadline.
+- Never invent a budget.
+- Never assume who provides content.
+- Never add features merely because they are common in similar projects.
+- Display unresolved information as "To Be Confirmed".
+- Clearly distinguish generated organizational text from client-confirmed requirements.
+
+Every generated brief must include a notice:
+
+"Some project details remain unconfirmed. Please review the pending clarifications with your client before treating this brief as final."
+
+### Editing Functionality
+
+Allow users to:
+
+- Edit the project title.
+- Edit individual sections.
+- Add custom requirements.
+- Delete irrelevant sections.
+- Modify checklist items.
+- Mark questions as resolved.
+- Add notes.
+- Save changes automatically.
+
+Provide an option to restore the originally generated brief.
+
+---
+
+# 12. Deliverables Checklist Generator
+
+Automatically generate a checklist based exclusively on confirmed deliverables.
+
+Example:
+
+For a confirmed portfolio website:
+
+- [ ] Homepage
+- [ ] About section
+- [ ] Projects gallery
+- [ ] Contact form
+- [ ] Mobile-friendly layout
+
+Do not include unconfirmed features as mandatory deliverables.
+
+For unresolved items, display a separate section:
+
+**Pending Scope Decisions**
+
+- [ ] Confirm total number of pages.
+- [ ] Confirm preferred design direction.
+- [ ] Confirm hosting arrangements.
+
+These are clarification tasks, not confirmed development deliverables.
+
+Allow users to:
+
+- Check and uncheck tasks.
+- Add new tasks.
+- Edit tasks.
+- Delete tasks.
+- Track completion percentage.
+
+Display a progress indicator.
+
+---
+
+# 13. Client Clarification Question Generator
+
+Generate concise, relevant, prioritized questions that users can send directly to clients.
+
+Organize questions into three priority levels:
+
+### High Priority
+Questions that can significantly affect project scope, cost, architecture, or timeline.
+
+### Medium Priority
+Questions that affect implementation details and design decisions.
+
+### Low Priority
+Questions about optional preferences and refinements.
+
+Example for an e-commerce website:
+
+High Priority:
+1. How many products should the website initially support?
+2. Do you require online payment integration?
+3. Do customers need individual accounts?
+
+Medium Priority:
+4. Who will provide product descriptions and images?
+5. Do you have a preferred design reference?
+
+Low Priority:
+6. Do you have a preferred animation or interaction style?
+
+Question generation rules:
+
+- Ask only questions relevant to the actual project.
+- Avoid asking questions already answered in the original request.
+- Avoid duplicate questions.
+- Prioritize decisions that block implementation.
+- Keep questions short and understandable.
+- Do not assume an answer.
+
+### Question Management
+
+Provide:
+
+- Individual copy buttons.
+- Copy All Questions button.
+- Mark as Answered option.
+- Edit Question option.
+- Regenerate Questions option.
+
+Generate a professional client message containing the selected questions.
+
+Example:
+
+"Hi! Thank you for sharing the project requirements. Before we begin, I would like to clarify a few details to ensure that the final result matches your expectations."
+
+Append the selected questions below the introduction.
+
+---
+
+# 14. Original Request Comparison
+
+Create a side-by-side comparison feature.
+
+Left:
+Original client request.
+
+Right:
+Structured project brief.
+
+Highlight:
+
+- Confirmed information.
+- Ambiguous wording.
+- Missing information.
+- Unresolved decisions.
+
+The original request must remain unchanged.
+
+Allow users to switch between:
+
+- Original Request.
+- Reviewed Request.
+- Side-by-Side Comparison.
+
+---
+
+# 15. My Briefs – Project History
+
+Create a section where users can access previously analyzed requests.
+
+Each saved brief should contain:
+
+- Project title.
+- Original request preview.
+- Date created.
+- Number of confirmed requirements.
+- Number of unresolved items.
+- Brief completion status.
+
+Available actions:
+
+- Open.
+- Edit.
+- Duplicate.
+- Rename.
+- Delete.
+- Export.
+
+Use LocalStorage initially, with an architecture that supports future database integration.
+
+---
+
+# 16. Export and Copy Functionality
+
+Provide multiple ways to use the generated results.
+
+### Copy Options
+- Copy Complete Brief.
+- Copy Confirmed Requirements.
+- Copy Deliverables Checklist.
+- Copy Clarification Questions.
+- Copy Client Message.
+
+### Export Options
+- Download as PDF.
+- Download as Markdown.
+- Download as TXT.
+
+The exported document should have:
+
+- BriefReady branding.
+- Project title.
+- Original request.
+- Confirmed requirements.
+- Unclear requirements.
+- Missing decisions.
+- Deliverables checklist.
+- Client clarification questions.
+- Pending clarification notice.
+
+Maintain clean document formatting.
+
+---
+
+# 17. Additional Features That Make the Product Stand Out
+
+Implement the following features where practical.
+
+### A. Scope Creep Prevention
+
+Identify potentially risky phrases such as:
+
+- "Any additional features."
+- "Everything should be included."
+- "Unlimited revisions."
+- "Make changes whenever required."
+
+Highlight them as scope-related concerns and suggest clarification questions.
+
+Do not interpret them as automatically agreed contractual terms.
+
+### B. Requirement Completeness Indicator
+
+Create an overall readiness indicator showing how much of the project scope is sufficiently defined.
+
+Example:
+
+- Project Type: Defined.
+- Deliverables: Partially Defined.
+- Design: Needs Clarification.
+- Timeline: Defined.
+- Responsibilities: Missing.
+- Acceptance Criteria: Missing.
+
+Show a readiness score, but clearly explain that it is a heuristic rather than a guarantee of project completeness.
+
+### C. Smart Question Prioritization
+
+Prioritize questions according to their potential impact on:
+
+- Development effort.
+- Project cost.
+- Delivery timeline.
+- Technical architecture.
+- Scope.
+
+### D. Custom Requirement Addition
+
+Allow users to add information received later from clients.
+
+For each added item, allow the user to identify its source and status.
+
+Do not silently treat manually added information as part of the original request.
+
+### E. Reanalysis
+
+When the user edits or updates the original request, allow them to analyze it again.
+
+Preserve the previous version so that users can compare changes.
+
+### F. Sample Projects
+
+Provide sample requests for:
+
+- Portfolio Website.
+- E-commerce Website.
+- College Management System.
+- Fitness Application.
+- Food Delivery Application.
+- Business Landing Page.
+- Mobile Application.
+
+Users should be able to load an example with one click.
+
+---
+
+# 18. Backend API Structure
+
+Create a clean and modular REST API.
+
+Suggested endpoints:
+
+POST /api/analyze
+
+Analyze the submitted project request.
+
+POST /api/generate-brief
+
+Generate a structured project brief from the analysis.
+
+POST /api/generate-questions
+
+Generate clarification questions.
+
+POST /api/reanalyze
+
+Analyze an updated project request.
+
+GET /api/briefs
+
+Retrieve saved briefs if backend persistence is implemented.
+
+POST /api/briefs
+
+Save a brief.
+
+PUT /api/briefs/:id
+
+Update a saved brief.
+
+DELETE /api/briefs/:id
+
+Delete a saved brief.
+
+Use proper error handling, input validation, API response structures, and environment variables.
+
+Never expose API keys in frontend code.
+
+---
+
+# 19. AI Output Structure
+
+The analysis engine must return structured JSON.
+
+Suggested format:
+
+{
+  "projectTitle": "Portfolio Website",
+  "summary": "A portfolio website with an about section and project gallery.",
+  "confirmed": [
+    {
+      "id": "req-1",
+      "category": "Pages",
+      "requirement": "About section",
+      "details": "The website must include an about section.",
+      "sourceQuote": "Include an about section.",
+      "status": "confirmed"
+    }
+  ],
+  "unclear": [
+    {
+      "id": "unc-1",
+      "phrase": "Modern design",
+      "reason": "The preferred visual direction is not specified.",
+      "clarification": "Ask which design style the client prefers.",
+      "sourceQuote": "The website should have a modern design.",
+      "status": "unclear"
+    }
+  ],
+  "missing": [
+    {
+      "id": "miss-1",
+      "category": "Hosting",
+      "decision": "Hosting arrangements",
+      "reason": "The request does not specify hosting requirements.",
+      "status": "missing"
+    }
+  ],
+  "vaguePhrases": [],
+  "deliverables": [],
+  "questions": [],
+  "pendingClarifications": []
+}
+
+Validate AI responses before rendering them.
+
+The AI must return only information supported by the original request for confirmed requirements.
+
+Use exact quotations from the input. Never generate fabricated evidence.
+
+---
+
+# 20. Security and Reliability
+
+Implement:
+
+- Input validation.
+- XSS prevention.
+- Safe rendering of user-generated content.
+- API error handling.
+- Rate limiting for AI endpoints.
+- Secure environment variable handling.
+- Request length limits.
+- Graceful fallback when AI services fail.
+
+Do not require users to register or log in for the core functionality.
+
+The main workflow must work without external integrations.
+
+---
+
+# 21. Important Edge Cases
+
+Test the application with:
+
+1. A detailed project request containing all major requirements.
+2. An extremely vague request.
+3. A request with a deadline but no deliverables.
+4. A request containing deliverables but no deadline.
+5. A request with contradictory information.
+6. A request containing multiple pages and features.
+7. A request with ambiguous responsibilities.
+8. A request with no technical details.
+9. A request containing scope creep language.
+10. An empty request.
+11. A request with spelling and grammatical errors.
+12. A very long request.
+
+For contradictory statements, do not arbitrarily select one version. Highlight the conflict and ask the client to clarify.
+
+For very vague requests, generate a useful review without fabricating details.
+
+---
+
+# 22. Expected User Journey
+
+The complete workflow should be:
+
+1. User opens BriefReady.
+2. User clicks "Analyze a Request".
+3. User pastes the client's project request.
+4. User clicks "Analyze".
+5. The application processes the request.
+6. The analysis dashboard appears.
+7. User reviews confirmed requirements.
+8. User examines unclear and missing information.
+9. User checks the original supporting phrases.
+10. User reviews the generated deliverables checklist.
+11. User reviews prioritized client questions.
+12. User edits the generated project brief.
+13. User copies or downloads the final result.
+14. User saves the brief for future reference.
+
+Keep this workflow simple and intuitive.
+
+---
+
+# 23. Testing and Quality Assurance
+
+Ensure:
+
+- All buttons work.
+- All navigation links work.
+- Analysis produces structured results.
+- Status labels are correctly assigned.
+- Source quotations match the original request.
+- No assumptions are presented as confirmed requirements.
+- Editing functionality works correctly.
+- Checklist progress updates dynamically.
+- Copy functionality works.
+- Export functionality generates valid files.
+- LocalStorage persistence works.
+- Dark mode works correctly.
+- The layout is responsive.
+- Loading, empty, success, and error states are implemented.
+
+Do not create non-functional placeholder buttons or decorative features that do nothing.
+
+---
+
+# 24. Final Deliverables
+
+Build and deliver:
+
+1. Complete responsive BriefReady website.
+2. Functional project request input interface.
+3. AI-powered or rule-based requirement analysis engine.
+4. Confirmed, Unclear, and Missing classification.
+5. Evidence-based phrase highlighting.
+6. Vague terminology detection.
+7. Editable project brief generator.
+8. Deliverables checklist.
+9. Prioritized clarification question generator.
+10. Original request comparison.
+11. Saved project briefs.
+12. Copy and export functionality.
+13. Working demo mode.
+14. Complete source code.
+15. README.md with setup and execution instructions.
+16. .env.example for required environment variables.
+
+---
+
+# 25. MOST IMPORTANT IMPLEMENTATION RULES
+
+These rules must be followed throughout development:
+
+1. Accuracy is more important than generating a large number of requirements.
+2. Never invent a feature, deadline, budget, technology, or responsibility.
+3. Every confirmed and unclear item must have evidence from the original request.
+4. Missing information must remain explicitly marked as Missing.
+5. Do not include missing features in the confirmed deliverables checklist.
+6. Do not silently rewrite the client's original request.
+7. Generated project briefs must be editable.
+8. Questions must be relevant and prioritized.
+9. AI failure must not break the application.
+10. The complete core workflow must work in demo mode without paid APIs or integrations.
+
+**FINAL GOAL:**
+
+Create BriefReady as a genuinely useful project-planning assistant, not merely a text summarizer.
+
+The application should help freelancers and development teams understand exactly what a client has requested, identify what remains uncertain, and obtain clarification before beginning development.
+
+The final product should be polished enough for a hackathon demonstration, technically reliable, intuitive for first-time users, and faithful to the original problem statement.
+
+**Product Philosophy: "Clarify Before You Commit. Build Without Guesswork."**
