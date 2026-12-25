@@ -3,13 +3,16 @@ import {
   Download,
   Edit3,
   ExternalLink,
+  Eye,
   FolderOpen,
+  Mail,
   Plus,
   Search,
   Trash2,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { EmailTemplateModal } from '../components/EmailTemplateModal';
 import type { BriefCompletionStatus, SavedBrief } from '../types/brief';
 import { downloadMarkdownFile } from '../utils/exportUtils';
 import { deleteSavedBrief, loadSavedBriefs, upsertSavedBrief } from '../utils/storage';
@@ -21,6 +24,7 @@ export function MyBriefsPage() {
   const [statusFilter, setStatusFilter] = useState<'All' | BriefCompletionStatus>('All');
   const [renamingId, setRenamingId] = useState<string | null>(null);
   const [renameValue, setRenameValue] = useState('');
+  const [emailBrief, setEmailBrief] = useState<SavedBrief | null>(null);
 
   const filtered = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -152,6 +156,16 @@ export function MyBriefsPage() {
             const unresolvedCount =
               brief.analysis.unclear.filter((u) => !u.resolved).length +
               brief.analysis.missing.filter((m) => !m.resolved).length;
+            const totalSections = brief.analysis.briefSections.length;
+            const approvedSections = brief.analysis.briefSections.filter(
+              (s) => brief.sectionApprovals?.[s.id]?.status === 'approved'
+            ).length;
+            const changesRequestedSections = brief.analysis.briefSections.filter(
+              (s) => brief.sectionApprovals?.[s.id]?.status === 'changes_requested'
+            ).length;
+            const commentCount = brief.comments?.length ?? 0;
+            const hasReviewActivity =
+              approvedSections > 0 || changesRequestedSections > 0 || commentCount > 0;
 
             return (
               <div
@@ -217,6 +231,30 @@ export function MyBriefsPage() {
                     </span>
                     <span aria-hidden="true">·</span>
                     <span>Readiness {brief.analysis.readiness.score}%</span>
+                    {hasReviewActivity && (
+                      <>
+                        <span aria-hidden="true">·</span>
+                        <span className="font-medium text-indigo-700 dark:text-indigo-400">
+                          {approvedSections}/{totalSections} approved
+                        </span>
+                        {changesRequestedSections > 0 && (
+                          <>
+                            <span aria-hidden="true">·</span>
+                            <span className="font-medium text-rose-700 dark:text-rose-400">
+                              {changesRequestedSections} changes req.
+                            </span>
+                          </>
+                        )}
+                        {commentCount > 0 && (
+                          <>
+                            <span aria-hidden="true">·</span>
+                            <span>
+                              {commentCount} {commentCount === 1 ? 'comment' : 'comments'}
+                            </span>
+                          </>
+                        )}
+                      </>
+                    )}
                   </div>
                 </div>
 
@@ -254,6 +292,24 @@ export function MyBriefsPage() {
                     </button>
                     <button
                       type="button"
+                      onClick={() => navigate(`/briefs/${brief.id}/present`)}
+                      title="Open client presentation view"
+                      aria-label={`Open client presentation view for ${brief.projectTitle}`}
+                      className="rounded-md p-1.5 text-slate-500 hover:bg-indigo-50 hover:text-indigo-600 cursor-pointer dark:text-slate-400 dark:hover:bg-indigo-950/60 dark:hover:text-indigo-400"
+                    >
+                      <Eye className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setEmailBrief(brief)}
+                      title="Export as email template"
+                      aria-label={`Export ${brief.projectTitle} as email template`}
+                      className="rounded-md p-1.5 text-slate-500 hover:bg-indigo-50 hover:text-indigo-600 cursor-pointer dark:text-slate-400 dark:hover:bg-indigo-950/60 dark:hover:text-indigo-400"
+                    >
+                      <Mail className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                    <button
+                      type="button"
                       onClick={() => downloadMarkdownFile(brief)}
                       title="Export Markdown"
                       aria-label={`Export ${brief.projectTitle} as Markdown`}
@@ -276,6 +332,14 @@ export function MyBriefsPage() {
             );
           })}
         </div>
+      )}
+
+      {emailBrief && (
+        <EmailTemplateModal
+          brief={emailBrief}
+          isOpen={true}
+          onClose={() => setEmailBrief(null)}
+        />
       )}
     </div>
   );

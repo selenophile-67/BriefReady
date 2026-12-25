@@ -4,15 +4,17 @@ import {
   ChevronDown,
   ClipboardPaste,
   Eraser,
+  Eye,
   History,
   Loader2,
+  MessageSquare,
   Moon,
   RefreshCw,
   SearchCheck,
   Sun,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { useLocation, useNavigate, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { AnalysisFindingsPanel } from '../components/AnalysisFindingsPanel';
 import { ClarificationQuestionsPanel } from '../components/ClarificationQuestionsPanel';
 import { DeliverablesChecklistPanel } from '../components/DeliverablesChecklistPanel';
@@ -27,7 +29,11 @@ import type {
   DeliverableItem,
   SavedBrief,
 } from '../types/brief';
-import { deriveBriefStatus, getSavedBriefById, upsertSavedBrief } from '../utils/storage';
+import {
+  deriveBriefStatus,
+  loadBriefWithServerFallback,
+  upsertSavedBrief,
+} from '../utils/storage';
 
 interface WorkspacePageProps {
   theme: 'light' | 'dark';
@@ -72,10 +78,12 @@ export function WorkspacePage({ theme, onToggleTheme }: WorkspacePageProps) {
     explanation: string;
   } | null>(null);
 
-  // Load saved brief if navigating to /briefs/:id
+  // Load saved brief if navigating to /briefs/:id (syncing latest stakeholder feedback)
   useEffect(() => {
-    if (routeBriefId) {
-      const found = getSavedBriefById(routeBriefId);
+    if (!routeBriefId) return;
+    let active = true;
+    loadBriefWithServerFallback(routeBriefId).then((found) => {
+      if (!active) return;
       if (found) {
         setActiveBrief(found);
         setRequestText(found.originalRequest);
@@ -85,7 +93,10 @@ export function WorkspacePage({ theme, onToggleTheme }: WorkspacePageProps) {
       } else {
         setErrorMsg('Saved brief not found. You can start a new analysis below.');
       }
-    }
+    });
+    return () => {
+      active = false;
+    };
   }, [routeBriefId]);
 
   // Apply preset from homepage navigation if provided
@@ -670,6 +681,58 @@ export function WorkspacePage({ theme, onToggleTheme }: WorkspacePageProps) {
               </p>
             </div>
           </div>
+
+          {/* Stakeholder Review Activity Banner */}
+          {(() => {
+            const totalSections = analysis.briefSections.length;
+            const approvedCount = analysis.briefSections.filter(
+              (s) => activeBrief.sectionApprovals?.[s.id]?.status === 'approved'
+            ).length;
+            const changesCount = analysis.briefSections.filter(
+              (s) => activeBrief.sectionApprovals?.[s.id]?.status === 'changes_requested'
+            ).length;
+            const openComments = (activeBrief.comments ?? []).filter((c) => !c.resolved).length;
+            const totalComments = (activeBrief.comments ?? []).length;
+            if (approvedCount === 0 && changesCount === 0 && totalComments === 0) return null;
+
+            return (
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs dark:border-slate-800 dark:bg-slate-900">
+                <div className="flex flex-wrap items-center gap-2 text-slate-600 tabular-nums dark:text-slate-300">
+                  <MessageSquare
+                    className="h-4 w-4 text-indigo-600 dark:text-indigo-400"
+                    aria-hidden="true"
+                  />
+                  <span className="font-semibold text-slate-900 dark:text-white">
+                    Stakeholder Review
+                  </span>
+                  <span aria-hidden="true">·</span>
+                  <span className="font-medium text-emerald-700 dark:text-emerald-400">
+                    {approvedCount}/{totalSections} approved
+                  </span>
+                  {changesCount > 0 && (
+                    <>
+                      <span aria-hidden="true">·</span>
+                      <span className="font-medium text-rose-700 dark:text-rose-400">
+                        {changesCount} changes requested
+                      </span>
+                    </>
+                  )}
+                  <span aria-hidden="true">·</span>
+                  <span>
+                    {openComments} open {openComments === 1 ? 'comment' : 'comments'}
+                    {totalComments > openComments ? ` (${totalComments} total)` : ''}
+                  </span>
+                </div>
+                <Link
+                  to={`/briefs/${activeBrief.id}/present`}
+                  className="inline-flex items-center gap-1.5 font-semibold text-indigo-600 hover:underline whitespace-nowrap shrink-0 dark:text-indigo-400"
+                >
+                  <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Open Client View</span>
+                </Link>
+              </div>
+            );
+          })()}
 
           {/* Dashboard Navigation Tabs */}
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3 dark:border-slate-800">

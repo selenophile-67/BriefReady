@@ -181,6 +181,16 @@ async function startServer(): Promise<void> {
     res.json({ briefs: list });
   });
 
+  app.get('/api/briefs/:id', (req, res) => {
+    const { id } = req.params;
+    const brief = savedBriefsStore.get(id);
+    if (!brief) {
+      res.status(404).json({ error: 'Brief not found on server.' });
+      return;
+    }
+    res.json({ brief });
+  });
+
   app.post('/api/briefs', (req, res) => {
     const brief = req.body?.brief as SavedBrief | undefined;
     if (!brief || typeof brief.id !== 'string' || typeof brief.originalRequest !== 'string') {
@@ -200,6 +210,123 @@ async function startServer(): Promise<void> {
     }
     savedBriefsStore.set(id, { ...brief, id });
     res.json({ brief: savedBriefsStore.get(id) });
+  });
+
+  app.put('/api/briefs/:id/approvals/:sectionId', (req, res) => {
+    const { id, sectionId } = req.params;
+    const brief = savedBriefsStore.get(id);
+    if (!brief) {
+      res.status(404).json({ error: 'Brief not found on server.' });
+      return;
+    }
+    const { status, approvedBy, note } = req.body ?? {};
+    if (status !== 'pending' && status !== 'approved' && status !== 'changes_requested') {
+      res.status(400).json({ error: 'Invalid approval status.' });
+      return;
+    }
+    const cleanAuthor =
+      typeof approvedBy === 'string' ? approvedBy.trim().slice(0, 80) : '';
+    const cleanNote =
+      typeof note === 'string' ? note.trim().slice(0, 600) : undefined;
+
+    const updated: SavedBrief = {
+      ...brief,
+      updatedAt: new Date().toISOString(),
+      sectionApprovals: {
+        ...(brief.sectionApprovals || {}),
+        [sectionId]: {
+          status,
+          approvedBy: cleanAuthor || undefined,
+          updatedAt: new Date().toISOString(),
+          note: cleanNote || undefined,
+        },
+      },
+    };
+    savedBriefsStore.set(id, updated);
+    res.json({ brief: updated });
+  });
+
+  app.post('/api/briefs/:id/comments', (req, res) => {
+    const { id } = req.params;
+    const brief = savedBriefsStore.get(id);
+    if (!brief) {
+      res.status(404).json({ error: 'Brief not found on server.' });
+      return;
+    }
+    const { sectionId, author, role, text } = req.body ?? {};
+    if (typeof sectionId !== 'string' || !sectionId.trim()) {
+      res.status(400).json({ error: 'Valid sectionId is required.' });
+      return;
+    }
+    if (typeof text !== 'string' || !text.trim()) {
+      res.status(400).json({ error: 'Comment text cannot be empty.' });
+      return;
+    }
+    const cleanAuthor =
+      typeof author === 'string' && author.trim() ? author.trim().slice(0, 80) : 'Stakeholder';
+    const cleanRole = role === 'Project Team' ? 'Project Team' : 'Stakeholder';
+    const cleanText = text.trim().slice(0, 2000);
+
+    const newComment = {
+      id: `cmt-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      sectionId: sectionId.trim().slice(0, 80),
+      author: cleanAuthor,
+      role: cleanRole as 'Stakeholder' | 'Project Team',
+      text: cleanText,
+      createdAt: new Date().toISOString(),
+      resolved: false,
+    };
+
+    const updated: SavedBrief = {
+      ...brief,
+      updatedAt: new Date().toISOString(),
+      comments: [...(brief.comments || []), newComment],
+    };
+    savedBriefsStore.set(id, updated);
+    res.status(201).json({ comment: newComment, brief: updated });
+  });
+
+  app.patch('/api/briefs/:id/comments/:commentId', (req, res) => {
+    const { id, commentId } = req.params;
+    const brief = savedBriefsStore.get(id);
+    if (!brief) {
+      res.status(404).json({ error: 'Brief not found on server.' });
+      return;
+    }
+    const existingComments = brief.comments || [];
+    const target = existingComments.find((c) => c.id === commentId);
+    if (!target) {
+      res.status(404).json({ error: 'Comment not found.' });
+      return;
+    }
+    const nextResolved =
+      typeof req.body?.resolved === 'boolean' ? req.body.resolved : !target.resolved;
+
+    const updated: SavedBrief = {
+      ...brief,
+      updatedAt: new Date().toISOString(),
+      comments: existingComments.map((c) =>
+        c.id === commentId ? { ...c, resolved: nextResolved } : c
+      ),
+    };
+    savedBriefsStore.set(id, updated);
+    res.json({ brief: updated });
+  });
+
+  app.delete('/api/briefs/:id/comments/:commentId', (req, res) => {
+    const { id, commentId } = req.params;
+    const brief = savedBriefsStore.get(id);
+    if (!brief) {
+      res.status(404).json({ error: 'Brief not found on server.' });
+      return;
+    }
+    const updated: SavedBrief = {
+      ...brief,
+      updatedAt: new Date().toISOString(),
+      comments: (brief.comments || []).filter((c) => c.id !== commentId),
+    };
+    savedBriefsStore.set(id, updated);
+    res.json({ brief: updated });
   });
 
   app.delete('/api/briefs/:id', (req, res) => {

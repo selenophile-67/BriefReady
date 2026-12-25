@@ -157,6 +157,25 @@ export interface PreviousBriefVersion {
 
 export type BriefCompletionStatus = 'Draft' | 'Awaiting Client' | 'Ready';
 
+export type SectionApprovalStatus = 'pending' | 'approved' | 'changes_requested';
+
+export interface SectionApproval {
+  status: SectionApprovalStatus;
+  approvedBy?: string;
+  updatedAt: string;
+  note?: string;
+}
+
+export interface SectionComment {
+  id: string;
+  sectionId: string;
+  author: string;
+  role: 'Stakeholder' | 'Project Team';
+  text: string;
+  createdAt: string;
+  resolved: boolean;
+}
+
 export interface SavedBrief {
   id: string;
   projectTitle: string;
@@ -167,6 +186,8 @@ export interface SavedBrief {
   originalAnalysisSnapshot: AnalysisResult;
   previousVersions: PreviousBriefVersion[];
   status: BriefCompletionStatus;
+  sectionApprovals?: Record<string, SectionApproval>;
+  comments?: SectionComment[];
 }
 
 export interface SampleRequest {
