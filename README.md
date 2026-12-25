@@ -1,12 +1,12 @@
-# BriefReady — Project Brief Review
+# BriefReady
 
 **"Clarify Before You Commit. Build Without Guesswork."**
 
-BriefReady helps freelancers, developers, designers, and agencies convert vague client requests into structured, evidence-backed, editable project briefs.
+BriefReady helps freelancers, developers, designers and agencies convert vague client requests into structured, evidence-backed, editable project briefs.
 
 ## Features
 
-- **Evidence-Based Requirement Classification**: Separates client requests into **Confirmed** (backed by exact verbatim quotations), **Unclear**, and **Missing** decisions.
+- **Evidence-Based Requirement Classification**: Separates client requests into **Confirmed** (backed by exact verbatim quotations), **Unclear** and **Missing** decisions.
 - **Vague Language & Scope Creep Detection**: Flags subjective phrases (`modern`, `fast`, `ASAP`, `all necessary features`) and open-ended contractual risks (`unlimited revisions`, `any additional features`).
 - **Contradiction Detection**: Highlights conflicting expectations without guessing which version the client prefers.
 - **Editable Project Brief & Side-by-Side Comparison**: Edit any section, add follow-up updates with source attribution, compare against the untouched original request, or restore the original generated brief.
